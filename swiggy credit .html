@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swiggy Campus Group Credit — Interactive Prototype</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            swiggy: {
+              DEFAULT: '#FC8019',
+              dark: '#E06A0B',
+              light: '#FFF3E8',
+              border: '#FFD5B0'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F4F5F7;
+      color: #1F2937;
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-gray-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[#FC8019] flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 21c4.5-4.5 7-8.1 7-11.5A7 7 0 0 0 5 9.5C5 12.9 7.5 16.5 12 21z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 10.5h5M12 8v5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold text-gray-900 tracking-tight">Swiggy Campus Group Credit</h1>
+              <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-orange-100 text-[#E06A0B] border border-orange-200">Host + Phone Approval</span>
+            </div>
+            <p class="text-xs text-gray-500">Empty start &bull; Add member + phone + share &bull; Approve via Swiggy notification side panel</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="flex items-center gap-2 bg-gray-900 text-white px-3.5 py-2 rounded-xl shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span class="text-xs font-medium text-gray-300">Simulation Day:</span>
+            <span id="dayDisplay" class="text-sm font-extrabold tabular-nums">Day 0</span>
+          </div>
+          <button onclick="resetDemo()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200 transition cursor-pointer">
+            Reset Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- Core Rules Strip -->
+      <div class="mt-3 pt-3 border-t border-gray-100 flex flex-wrap gap-2 text-xs">
+        <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-[#9A3412] border border-orange-200 font-semibold">₹100/mo Swiggy One + Credit Pass</span>
+        <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-800 border border-blue-200 font-semibold">Limit: ₹1,000 Starter &rarr; ₹1,500 Max (2 clean cycles)</span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">30-Day Interest-Free Window</span>
+        <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold">10% Flat Interest / 30-day overdue cycle</span>
+        <span class="px-2.5 py-1 rounded-lg bg-red-50 text-red-800 border border-red-200 font-semibold">Day 34+: CIBIL &bull; Day 45+: Full App Ban</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 space-y-5">
+
+    <!-- Top-Level Tab Navigation + Shared Simulation Clock -->
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <!-- Tabs -->
+      <div class="inline-flex p-1.5 bg-white border border-gray-200 rounded-2xl shadow-sm self-start">
+        <button id="tabBtnGroup" onclick="switchTab('group')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-[#FC8019] text-white shadow-sm">
+          Group Order
+        </button>
+        <button id="tabBtnSolo" onclick="switchTab('solo')" class="px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer text-gray-600 hover:bg-gray-100">
+          Solo Order
+        </button>
+      </div>
+
+      <!-- Shared Simulation Clock -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-sm px-3.5 py-2 flex flex-wrap items-center gap-2">
+        <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mr-1">Clock:</span>
+        <button onclick="advanceDays(1)" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold border border-gray-200 transition cursor-pointer">+1 Day</button>
+        <button onclick="advanceDays(15)" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold border border-gray-200 transition cursor-pointer">+15 Days</button>
+        <button onclick="advanceDays(31)" class="px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold border border-amber-300 transition cursor-pointer">+31 Days (Overdue)</button>
+        <button onclick="advanceDays(15)" class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-900 text-xs font-bold border border-red-300 transition cursor-pointer">+15 Days Past Due</button>
+      </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 1: GROUP ORDER INTERFACE                              -->
+    <!-- ========================================================= -->
+    <div id="tabPanelGroup" class="space-y-6">
+
+      <!-- KPI Cards -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Monthly Sub Revenue</p>
+          <p id="kpiSubRev" class="mt-1.5 text-2xl font-extrabold text-emerald-600 tabular-nums">₹0</p>
+          <p id="kpiSubCount" class="mt-1 text-[11px] text-gray-500">0 active ₹100 subscribers</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Total Outstanding Credit</p>
+          <p id="kpiTotalDue" class="mt-1.5 text-2xl font-extrabold text-[#FC8019] tabular-nums">₹0.00</p>
+          <p id="kpiPrincipal" class="mt-1 text-[11px] text-gray-500">Principal ₹0.00</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Overdue Interest Accrued</p>
+          <p id="kpiInterest" class="mt-1.5 text-2xl font-extrabold text-amber-600 tabular-nums">₹0.00</p>
+          <p class="mt-1 text-[11px] text-gray-500">10% per 30-day cycle on unpaid used credit</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Restricted (App Banned)</p>
+          <p id="kpiRestricted" class="mt-1.5 text-2xl font-extrabold text-red-600 tabular-nums">0</p>
+          <p class="mt-1 text-[11px] text-gray-500">Day 45+ Full Swiggy &amp; One Ban</p>
+        </div>
+      </section>
+
+      <!-- Main 2-Column Responsive Layout -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN (Main Controls & Ledger) -->
+        <div class="lg:col-span-8 space-y-6">
+
+          <!-- 1. Add Member & Order Share (Side-by-Side) -->
+          <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50/70 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-gray-900">1. Add Member &amp; Order Share</h2>
+                <p class="text-[11px] text-gray-500">The <strong>first member</strong> added automatically becomes the <span class="text-[#FC8019] font-bold">HOST</span>.</p>
+              </div>
+              <span id="hostIndicator" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-200">
+                No Host yet
+              </span>
+            </div>
+
+            <form id="addMemberForm" onsubmit="addMemberAndNotify(event)" class="p-5 space-y-4">
+              <!-- Side-by-side Inputs -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Member Name</label>
+                  <input id="memberName" type="text" required placeholder="e.g., Shivam" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FC8019] focus:border-[#FC8019]" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Phone Number (10-digit)</label>
+                  <input id="memberPhone" type="tel" required pattern="[0-9]{10}" maxlength="10" placeholder="9876543210" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FC8019] focus:border-[#FC8019] tabular-nums" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-gray-700 mb-1">Order Amount (₹)</label>
+                  <input id="memberOrderAmount" type="number" required min="1" step="1" placeholder="e.g., 350" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FC8019] focus:border-[#FC8019] tabular-nums" />
+                </div>
+              </div>
+
+              <!-- Checkboxes + CTA -->
+              <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-orange-50/50 rounded-xl p-3.5 border border-orange-100">
+                <div class="flex flex-wrap items-center gap-4">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-800 cursor-pointer">
+                    <input id="memberSub" type="checkbox" checked class="w-4 h-4 accent-[#FC8019] rounded cursor-pointer" />
+                    ₹100 Swiggy One Sub
+                  </label>
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-800 cursor-pointer">
+                    <input id="memberBio" type="checkbox" checked class="w-4 h-4 accent-[#FC8019] rounded cursor-pointer" />
+                    Device/Bio Verified
+                  </label>
+                </div>
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#FC8019] hover:bg-[#E06A0B] text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap">
+                  Add &amp; Send Swiggy Notification
+                </button>
+              </div>
+
+              <!-- Inline form alert (no alert()) -->
+              <div id="formFeedback" class="hidden rounded-xl px-4 py-2.5 text-xs font-semibold border"></div>
+            </form>
+          </section>
+
+          <!-- 2. Squad Ledger Table -->
+          <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50/70 flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-bold text-gray-900">2. Squad Ledger &amp; Repayment Controls</h2>
+                <p class="text-[11px] text-gray-500">Repayments clear <strong>Interest first</strong>, then <strong>Principal</strong>. Clearing to ₹0 restores ACTIVE status.</p>
+              </div>
+              <span id="memberCountBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-gray-100 text-gray-700">0 Members</span>
+            </div>
+
+            <div class="overflow-x-auto custom-scroll">
+              <table class="w-full text-left border-collapse min-w-[780px]">
+                <thead>
+                  <tr class="bg-gray-50 border-b border-gray-200 text-[10px] font-bold uppercase tracking-wider text-gray-500">
+                    <th class="px-4 py-3">Member &amp; Phone</th>
+                    <th class="px-3 py-3">₹100 Sub</th>
+                    <th class="px-3 py-3">Device/Bio</th>
+                    <th class="px-3 py-3 text-right">Limit Used / Cap</th>
+                    <th class="px-3 py-3 text-right">Interest Due</th>
+                    <th class="px-3 py-3 text-right">Total Due</th>
+                    <th class="px-3 py-3 text-center">Status</th>
+                    <th class="px-4 py-3 text-right">Repay</th>
+                  </tr>
+                </thead>
+                <tbody id="ledgerBody" class="divide-y divide-gray-100 text-xs">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+        </div>
+
+        <!-- RIGHT COLUMN: Dedicated Swiggy Phone Notification Side Panel -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-32 space-y-4">
+          <div class="bg-white rounded-2xl border border-orange-200 shadow-sm overflow-hidden">
+            <div class="px-4 py-3.5 bg-gradient-to-r from-[#FC8019] to-[#E06A0B] text-white flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
+                <div>
+                  <h2 class="text-sm font-extrabold leading-tight">Swiggy Notification Center</h2>
+                  <p class="text-[10px] text-orange-100">Simulated push approval on member's phone</p>
+                </div>
+              </div>
+              <span id="pendingNotifBadge" class="px-2 py-0.5 rounded-full bg-white text-[#E06A0B] text-[11px] font-extrabold">0</span>
+            </div>
+
+            <div class="p-3 bg-orange-50/50 border-b border-orange-100 text-[11px] text-orange-900 leading-snug">
+              <strong>Host Cover Rule:</strong> If a member approves <em>without</em> a ₹100 Swiggy One Sub, their share is automatically adjusted to the <strong>HOST's</strong> credit ledger.
+            </div>
+
+            <div id="notificationList" class="p-3 space-y-3 max-h-[540px] overflow-y-auto custom-scroll bg-gray-50/60">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </aside>
+
+      </div>
+
+      <!-- Bottom: Live Audit & Risk Log -->
+      <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 border-b border-gray-100 bg-gray-50/70 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-gray-900">3. Live Audit &amp; Risk Log (Group)</h2>
+          <button onclick="clearLog()" class="text-[11px] font-semibold text-gray-500 hover:text-gray-800 cursor-pointer">Clear Log</button>
+        </div>
+        <div id="logBox" class="p-4 bg-slate-900 text-slate-100 font-mono text-xs h-52 overflow-y-auto custom-scroll space-y-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- TAB 2: SOLO ORDER INTERFACE (Streamlined, zero add-ons)   -->
+    <!-- ========================================================= -->
+    <div id="tabPanelSolo" class="hidden space-y-6">
+
+      <!-- Solo Order Form Card -->
+      <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3.5 border-b border-gray-100 bg-gray-50/70 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-gray-900">Place Solo Order (Instant Credit Checkout)</h2>
+            <p class="text-[11px] text-gray-500">No group splitting, no phone notification queue, no host adjustments.</p>
+          </div>
+          <span id="soloStatusPill"></span>
+        </div>
+
+        <form id="soloOrderForm" onsubmit="placeSoloOrder(event)" class="p-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Your Name</label>
+              <input id="soloNameInput" type="text" required placeholder="e.g., Shivam" class="w-full px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FC8019] focus:border-[#FC8019]" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-gray-700 mb-1">Order Amount (₹)</label>
+              <input id="soloAmountInput" type="number" required min="1" step="1" placeholder="e.g., 400" class="w-full px-3 py-2 text-sm font-bold rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FC8019] focus:border-[#FC8019] tabular-nums" />
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-orange-50/50 rounded-xl p-3.5 border border-orange-100">
+            <div class="flex flex-wrap items-center gap-4">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-800 cursor-pointer">
+                <input id="soloSubCheck" type="checkbox" checked onchange="toggleSoloFlag('hasSub')" class="w-4 h-4 accent-[#FC8019] rounded cursor-pointer" />
+                ₹100 Swiggy One + Credit Pass
+              </label>
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-gray-800 cursor-pointer">
+                <input id="soloBioCheck" type="checkbox" checked onchange="toggleSoloFlag('bioVerified')" class="w-4 h-4 accent-[#FC8019] rounded cursor-pointer" />
+                Device/Bio Verified
+              </label>
+            </div>
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#FC8019] hover:bg-[#E06A0B] text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer whitespace-nowrap">
+              Place Solo Order
+            </button>
+          </div>
+
+          <div id="soloFeedback" class="hidden rounded-xl px-4 py-2.5 text-xs font-semibold border"></div>
+        </form>
+      </section>
+
+      <!-- Solo KPI Dashboard -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Active Credit Limit</p>
+          <p id="soloKpiLimit" class="mt-1.5 text-2xl font-extrabold text-blue-600 tabular-nums">₹1,000</p>
+          <p id="soloKpiAvail" class="mt-1 text-[11px] text-gray-500">Available: ₹1,000.00</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Principal Due</p>
+          <p id="soloKpiPrincipal" class="mt-1.5 text-2xl font-extrabold text-gray-900 tabular-nums">₹0.00</p>
+          <p id="soloKpiDueDay" class="mt-1 text-[11px] text-gray-500">No active due date</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Overdue Interest Due</p>
+          <p id="soloKpiInterest" class="mt-1.5 text-2xl font-extrabold text-amber-600 tabular-nums">₹0.00</p>
+          <p class="mt-1 text-[11px] text-gray-500">10% flat / 30-day cycle on unpaid used credit</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-gray-200 shadow-sm">
+          <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Total Due</p>
+          <p id="soloKpiTotal" class="mt-1.5 text-2xl font-extrabold text-[#FC8019] tabular-nums">₹0.00</p>
+          <div id="soloKpiStatusWrap" class="mt-1"></div>
+        </div>
+      </section>
+
+      <!-- Clean Cycles Progress & Repayment Bar -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <section class="lg:col-span-5 bg-white rounded-2xl p-5 border border-gray-200 shadow-sm flex flex-col justify-between gap-3">
+          <div>
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-gray-900">Clean Cycle Upgrade Tracker</h3>
+              <span id="soloCycleLabel" class="text-xs font-extrabold text-[#FC8019] tabular-nums">0 / 2</span>
+            </div>
+            <p class="text-xs text-gray-500 mt-1">Pay on time for <strong>2 clean cycles</strong> to unlock the max <strong>₹1,500</strong> credit limit.</p>
+          </div>
+          <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden border border-gray-200">
+            <div id="soloCycleBar" class="h-full bg-[#FC8019] transition-all duration-300 rounded-full" style="width: 0%;"></div>
+          </div>
+        </section>
+
+        <section class="lg:col-span-7 bg-white rounded-2xl p-5 border border-gray-200 shadow-sm">
+          <h3 class="text-sm font-bold text-gray-900">Solo Repayment (Interest First)</h3>
+          <p class="text-xs text-gray-500 mt-0.5">Payments clear overdue interest first, then principal. Clearing to ₹0 resets flags &amp; lifts bans.</p>
+          <div class="mt-3 flex flex-col sm:flex-row gap-2.5">
+            <input id="soloRepayInput" type="number" min="1" step="0.01" placeholder="Enter amount (₹)" class="flex-1 px-3 py-2 text-sm rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-[#FC8019] tabular-nums" />
+            <button onclick="repaySolo(false)" class="px-4 py-2 rounded-xl bg-[#FC8019] hover:bg-[#E06A0B] text-white text-xs sm:text-sm font-bold cursor-pointer transition whitespace-nowrap">
+              Repay (Interest First)
+            </button>
+            <button onclick="repaySolo(true)" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold cursor-pointer transition whitespace-nowrap">
+              Pay Full Due
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Solo History Log -->
+      <section class="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div class="px-5 py-3 border-b border-gray-100 bg-gray-50/70 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-gray-900">Solo Order &amp; Risk History Log</h2>
+          <button onclick="clearSoloLog()" class="text-[11px] font-semibold text-gray-500 hover:text-gray-800 cursor-pointer">Clear Log</button>
+        </div>
+        <div id="soloLogBox" class="p-4 bg-slate-900 text-slate-100 font-mono text-xs h-52 overflow-y-auto custom-scroll space-y-1.5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <script>
+    // =========================================================
+    // CONSTANTS (Finalized Swiggy Campus Group Credit Rules)
+    // =========================================================
+    const SUBSCRIPTION_FEE = 100;
+    const STARTER_LIMIT = 1000;
+    const MAX_LIMIT = 1500;
+    const REPAYMENT_WINDOW_DAYS = 30;
+    const OVERDUE_INTEREST_RATE = 0.10; // Flat 10% per 30-day cycle on unpaid principal
+
+    // =========================================================
+    // APPLICATION STATE (Both tabs preserve state cleanly)
+    // =========================================================
+    let activeTab = 'group'; // 'group' | 'solo'
+    let simulatedDay = 0;
+
+    // Group state (starts empty)
+    let members = [];
+    let notifications = [];
+    let hostId = null;
+    let nextId = 1;
+    let nextNotifId = 1;
+
+    // Solo state (single streamlined user)
+    let soloUser = {
+      name: '',
+      hasSub: true,
+      bioVerified: true,
+      creditLimit: STARTER_LIMIT,
+      cleanCycles: 0,
+      principalDue: 0,
+      interestDue: 0,
+      dueDay: null,
+      lastInterestDay: null,
+      cibilReported: false,
+      restricted: false
+    };
+
+    // =========================================================
+    // TAB NAVIGATION
+    // =========================================================
+    function switchTab(tab) {
+      activeTab = tab;
+      const gBtn = document.getElementById('tabBtnGroup');
+      const sBtn = document.getElementById('tabBtnSolo');
+      const gPanel = document.getElementById('tabPanelGroup');
+      const sPanel = document.getElementById('tabPanelSolo');
+
+      if (tab === 'group') {
+        gPanel.classList.remove('hidden');
+        sPanel.classList.add('hidden');
+        gBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-[#FC8019] text-white shadow-sm';
+        sBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer text-gray-600 hover:bg-gray-100';
+      } else {
+        sPanel.classList.remove('hidden');
+        gPanel.classList.add('hidden');
+        sBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer bg-[#FC8019] text-white shadow-sm';
+        gBtn.className = 'px-5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer text-gray-600 hover:bg-gray-100';
+      }
+      render();
+    }
+
+    // =========================================================
+    // LOGGING & FEEDBACK HELPERS
+    // =========================================================
+    function logToBox(boxId, message, tone = 'info') {
+      const box = document.getElementById(boxId);
+      if (!box) return;
+      const colors = {
+        success: 'text-emerald-300',
+        error: 'text-red-300',
+        warning: 'text-amber-300',
+        host: 'text-orange-300',
+        info: 'text-slate-200'
+      };
+      const row = document.createElement('div');
+      row.className = 'border-b border-slate-800 pb-1.5 leading-relaxed';
+      row.innerHTML = `<span class="text-[#FC8019] font-bold">[Day ${simulatedDay}]</span> <span class="${colors[tone] || colors.info}">${message}</span>`;
+      box.prepend(row);
+    }
+
+    function logEvent(message, tone = 'info') {
+      logToBox('logBox', message, tone);
+    }
+
+    function logSoloEvent(message, tone = 'info') {
+      logToBox('soloLogBox', message, tone);
+    }
+
+    function clearLog() {
+      document.getElementById('logBox').innerHTML = '';
+      logEvent('Group audit log cleared.', 'info');
+    }
+
+    function clearSoloLog() {
+      document.getElementById('soloLogBox').innerHTML = '';
+      logSoloEvent('Solo history log cleared.', 'info');
+    }
+
+    function showFeedback(elId, msg, isError = false) {
+      const el = document.getElementById(elId);
+      el.className = `rounded-xl px-4 py-2.5 text-xs font-semibold border ${
+        isError
+          ? 'bg-red-50 border-red-200 text-red-800'
+          : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+      }`;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function getHost() {
+      return members.find(m => m.id === hostId) || null;
+    }
+
+    // =========================================================
+    // SHARED SIMULATION CLOCK (Applies strictly to both tabs)
+    // Day 0–30: ACTIVE | Day 31–33: OVERDUE | Day 34–44: CIBIL REPORTED | Day 45+: RESTRICTED (BAN)
+    // =========================================================
+    function processAccountAging(acct, label, logger) {
+      if (acct.principalDue <= 0 && acct.interestDue <= 0) return false;
+      const overdueDays = simulatedDay - acct.dueDay;
+      let triggered = false;
+
+      if (overdueDays > 0) {
+        const cycleStart = acct.lastInterestDay === null ? acct.dueDay : acct.lastInterestDay;
+        if (acct.lastInterestDay === null || simulatedDay - cycleStart >= 30) {
+          const added = acct.principalDue * OVERDUE_INTEREST_RATE;
+          acct.interestDue += added;
+          acct.lastInterestDay = simulatedDay;
+          triggered = true;
+          logger(`<strong>OVERDUE (Day ${simulatedDay}, +${overdueDays}d past due):</strong> +₹${added.toFixed(2)} flat 10% fee added to ${label} on unpaid ₹${acct.principalDue.toFixed(2)}.`, 'warning');
+        }
+      }
+      if (overdueDays >= 4 && !acct.cibilReported) {
+        acct.cibilReported = true;
+        triggered = true;
+        logger(`<strong>CIBIL REPORTED (Day ${simulatedDay}, +${overdueDays}d past due):</strong> ${label} reported past due to credit bureaus (NOT banned yet).`, 'warning');
+      }
+      if (overdueDays >= 15 && !acct.restricted) {
+        acct.restricted = true;
+        triggered = true;
+        logger(`<strong>FULL APP BAN (Day ${simulatedDay}, +${overdueDays}d past due):</strong> ${label} is now RESTRICTED — all Swiggy ordering &amp; Swiggy One perks suspended!`, 'error');
+      }
+      return triggered;
+    }
+
+    function advanceDays(days) {
+      simulatedDay += days;
+      let groupTriggered = false;
+      for (const m of members) {
+        if (processAccountAging(m, `${m.name} (+91 ${m.phone})`, logEvent)) {
+          groupTriggered = true;
+        }
+      }
+      if (!groupTriggered) {
+        logEvent(`Clock advanced +${days} day(s). No new group penalties triggered.`, 'info');
+      }
+
+      const soloLabel = soloUser.name || 'Solo User';
+      const soloTriggered = processAccountAging(soloUser, soloLabel, logSoloEvent);
+      if (!soloTriggered && (soloUser.principalDue > 0 || soloUser.interestDue > 0)) {
+        logSoloEvent(`Clock advanced +${days} day(s). No new penalty triggered.`, 'info');
+      }
+      render();
+    }
+
+    // =========================================================
+    // TAB 1: GROUP ORDER LOGIC
+    // =========================================================
+    function addMemberAndNotify(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('memberName');
+      const phoneEl = document.getElementById('memberPhone');
+      const amtEl = document.getElementById('memberOrderAmount');
+      const subEl = document.getElementById('memberSub');
+      const bioEl = document.getElementById('memberBio');
+
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const orderAmount = Number(amtEl.value);
+      const hasSub = subEl.checked;
+      const bioVerified = bioEl.checked;
+
+      if (!name || !/^\d{10}$/.test(phone) || !orderAmount || orderAmount <= 0) {
+        showFeedback('formFeedback', 'Enter a valid name, 10-digit phone number, and order amount (> ₹0).', true);
+        return;
+      }
+
+      const member = {
+        id: nextId++,
+        name,
+        phone,
+        hasSub,
+        bioVerified,
+        creditLimit: STARTER_LIMIT,
+        cleanCycles: 0,
+        principalDue: 0,
+        interestDue: 0,
+        dueDay: null,
+        lastInterestDay: null,
+        cibilReported: false,
+        restricted: false,
+        coveredFor: []
+      };
+
+      members.push(member);
+
+      if (hostId === null) {
+        hostId = member.id;
+        logEvent(`<strong>${name}</strong> (+91 ${phone}) joined as the <strong>HOST</strong> of this campus group order.`, 'host');
+      } else {
+        logEvent(`Added <strong>${name}</strong> (+91 ${phone}) to squad (₹100 Sub: ${hasSub ? 'ON' : 'OFF'}, Device/Bio: ${bioVerified ? 'Verified' : 'Unverified'}).`, 'info');
+      }
+
+      notifications.unshift({
+        id: nextNotifId++,
+        memberId: member.id,
+        memberName: member.name,
+        phone: member.phone,
+        amount: orderAmount,
+        status: 'pending',
+        note: ''
+      });
+
+      logEvent(`Swiggy push notification sent to <strong>${name}</strong> (+91 ${phone}) for ₹${orderAmount.toFixed(2)} — awaiting approval.`, 'info');
+      showFeedback('formFeedback', `Notification sent to ${name} (+91 ${phone})! Approve or Decline it in the right-hand Notification Center.`, false);
+
+      nameEl.value = '';
+      phoneEl.value = '';
+      amtEl.value = '';
+      render();
+    }
+
+    function approveNotification(notifId) {
+      const notif = notifications.find(n => n.id === notifId);
+      if (!notif || notif.status !== 'pending') return;
+
+      const member = members.find(m => m.id === notif.memberId);
+      const host = getHost();
+      if (!member) return;
+
+      if (!member.bioVerified) {
+        notif.status = 'blocked';
+        notif.note = 'Blocked: Device/Biometric unverified (OTP-sharing safeguard).';
+        logEvent(`Approval BLOCKED for ${member.name} (+91 ${member.phone}): Device/Biometric fingerprint is unverified.`, 'error');
+        render();
+        return;
+      }
+
+      if (member.hasSub) {
+        if (member.restricted) {
+          notif.status = 'blocked';
+          notif.note = 'Blocked: Account is RESTRICTED (Full App Ban).';
+          logEvent(`Approval BLOCKED for ${member.name}: Account is RESTRICTED due to Day 45+ overdue dues.`, 'error');
+          render();
+          return;
+        }
+        const totalAfter = member.principalDue + member.interestDue + notif.amount;
+        if (totalAfter > member.creditLimit) {
+          notif.status = 'blocked';
+          notif.note = `Limit exceeded: ₹${notif.amount.toFixed(2)} exceeds ₹${member.creditLimit} cap.`;
+          logEvent(`Approval BLOCKED for ${member.name}: ₹${notif.amount.toFixed(2)} exceeds ₹${member.creditLimit} credit limit.`, 'error');
+          render();
+          return;
+        }
+        member.principalDue += notif.amount;
+        if (member.dueDay === null) member.dueDay = simulatedDay + REPAYMENT_WINDOW_DAYS;
+        notif.status = 'approved_self';
+        notif.note = `Charged ₹${notif.amount.toFixed(2)} directly to ${member.name}'s credit ledger. Due Day ${member.dueDay}.`;
+        logEvent(`<strong>APPROVED:</strong> ${member.name} approved ₹${notif.amount.toFixed(2)} on their own ₹100 Sub ledger (Due Day ${member.dueDay}).`, 'success');
+        render();
+        return;
+      }
+
+      if (!host) {
+        notif.status = 'blocked';
+        notif.note = 'Blocked: No Host designated to cover unsubscribed share.';
+        logEvent(`Approval BLOCKED: ${member.name} has no ₹100 Sub and no Host exists.`, 'error');
+        render();
+        return;
+      }
+      if (host.id === member.id) {
+        notif.status = 'blocked';
+        notif.note = 'Blocked: Host itself must have ₹100 Swiggy One Sub to use credit.';
+        logEvent(`Approval BLOCKED: Host ${host.name} does not have the ₹100 Swiggy One Sub active.`, 'error');
+        render();
+        return;
+      }
+      if (host.restricted) {
+        notif.status = 'blocked';
+        notif.note = `Blocked: Host (${host.name}) is RESTRICTED (Full App Ban).`;
+        logEvent(`Host Cover BLOCKED: Host ${host.name} is RESTRICTED and cannot absorb ${member.name}'s ₹${notif.amount.toFixed(2)} share.`, 'error');
+        render();
+        return;
+      }
+      const hostTotalAfter = host.principalDue + host.interestDue + notif.amount;
+      if (hostTotalAfter > host.creditLimit) {
+        const avail = Math.max(0, host.creditLimit - (host.principalDue + host.interestDue));
+        notif.status = 'blocked';
+        notif.note = `Host limit exceeded! ${host.name} only has ₹${avail.toFixed(2)} left.`;
+        logEvent(`<strong>HOST LIMIT EXCEEDED:</strong> Cannot adjust ${member.name}'s ₹${notif.amount.toFixed(2)} share to Host ${host.name} (Available: ₹${avail.toFixed(2)}).`, 'error');
+        render();
+        return;
+      }
+
+      host.principalDue += notif.amount;
+      if (host.dueDay === null) host.dueDay = simulatedDay + REPAYMENT_WINDOW_DAYS;
+      host.coveredFor.push(`${member.name} (₹${notif.amount.toFixed(0)})`);
+
+      notif.status = 'approved_host';
+      notif.note = `No ₹100 Sub — ₹${notif.amount.toFixed(2)} adjusted to HOST (${host.name}) ledger!`;
+      logEvent(`<strong>ADJUSTED TO HOST:</strong> ${member.name} approved ₹${notif.amount.toFixed(2)} without ₹100 Sub &rarr; charged to <strong>HOST ${host.name}</strong>'s ledger!`, 'host');
+      render();
+    }
+
+    function declineNotification(notifId) {
+      const notif = notifications.find(n => n.id === notifId);
+      if (!notif || notif.status !== 'pending') return;
+      notif.status = 'declined';
+      notif.note = 'Declined by member on phone. No credit charged.';
+      logEvent(`<strong>DECLINED:</strong> ${notif.memberName} (+91 ${notif.phone}) declined ₹${notif.amount.toFixed(2)} order share. Nobody charged.`, 'warning');
+      render();
+    }
+
+    function setHost(id) {
+      const m = members.find(x => x.id === id);
+      if (!m) return;
+      hostId = id;
+      logEvent(`<strong>${m.name}</strong> (+91 ${m.phone}) is now designated as the group <strong>HOST</strong>.`, 'host');
+      render();
+    }
+
+    function toggleSub(id) {
+      const m = members.find(x => x.id === id);
+      if (!m) return;
+      m.hasSub = !m.hasSub;
+      logEvent(`${m.name}'s ₹100 Swiggy One + Credit Pass is now <strong>${m.hasSub ? 'ACTIVE' : 'INACTIVE'}</strong>.`, m.hasSub ? 'success' : 'warning');
+      render();
+    }
+
+    function toggleBio(id) {
+      const m = members.find(x => x.id === id);
+      if (!m) return;
+      m.bioVerified = !m.bioVerified;
+      logEvent(`${m.name}'s Device Fingerprint/Biometric set to <strong>${m.bioVerified ? 'VERIFIED' : 'FLAGGED (OTP Sharing)'}</strong>.`, m.bioVerified ? 'success' : 'warning');
+      render();
+    }
+
+    function applyRepayment(acct, amt, label, logger, onClearedExtra) {
+      const totalDue = acct.principalDue + acct.interestDue;
+      if (amt > totalDue) amt = totalDue;
+
+      let paidInterest = 0;
+      let paidPrincipal = 0;
+      if (acct.interestDue > 0) {
+        paidInterest = Math.min(amt, acct.interestDue);
+        acct.interestDue -= paidInterest;
+        amt -= paidInterest;
+      }
+      if (amt > 0 && acct.principalDue > 0) {
+        paidPrincipal = Math.min(amt, acct.principalDue);
+        acct.principalDue -= paidPrincipal;
+      }
+
+      if (acct.principalDue < 0.01 && acct.interestDue < 0.01) {
+        const wasOnTime = simulatedDay <= (acct.dueDay ?? simulatedDay);
+        acct.principalDue = 0;
+        acct.interestDue = 0;
+        acct.dueDay = null;
+        acct.lastInterestDay = null;
+        acct.cibilReported = false;
+        acct.restricted = false;
+        if (onClearedExtra) onClearedExtra();
+        if (wasOnTime) {
+          acct.cleanCycles += 1;
+          if (acct.cleanCycles >= 2 && acct.creditLimit < MAX_LIMIT) {
+            acct.creditLimit = MAX_LIMIT;
+            logger(`<strong>LIMIT UPGRADED!</strong> ${label} completed 2 clean repayment cycles &rarr; ₹${MAX_LIMIT} max credit unlocked.`, 'success');
+          }
+        }
+        logger(`<strong>CLEARED:</strong> ${label} paid ₹${(paidInterest + paidPrincipal).toFixed(2)} (Interest: ₹${paidInterest.toFixed(2)}, Principal: ₹${paidPrincipal.toFixed(2)}). Account ACTIVE.`, 'success');
+      } else {
+        logger(`${label} repaid ₹${(paidInterest + paidPrincipal).toFixed(2)} (Interest first: ₹${paidInterest.toFixed(2)}, Principal: ₹${paidPrincipal.toFixed(2)}). Remaining: ₹${(acct.principalDue + acct.interestDue).toFixed(2)}.`, 'info');
+      }
+    }
+
+    function repay(id) {
+      const m = members.find(x => x.id === id);
+      if (!m) return;
+      const input = document.getElementById(`repay-${id}`);
+      const amt = Number(input.value);
+      if (!amt || amt <= 0) return;
+      applyRepayment(m, amt, m.name, logEvent, () => { m.coveredFor = []; });
+      render();
+    }
+
+    // =========================================================
+    // TAB 2: SOLO ORDER LOGIC (Direct, zero add-ons)
+    // =========================================================
+    function toggleSoloFlag(field) {
+      soloUser[field] = document.getElementById(field === 'hasSub' ? 'soloSubCheck' : 'soloBioCheck').checked;
+      logSoloEvent(`Solo setting updated: <strong>${field === 'hasSub' ? '₹100 Swiggy One Sub' : 'Device/Bio Verification'}</strong> is now ${soloUser[field] ? 'ON' : 'OFF'}.`, soloUser[field] ? 'success' : 'warning');
+      render();
+    }
+
+    function placeSoloOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('soloNameInput').value.trim();
+      const amount = Number(document.getElementById('soloAmountInput').value);
+      soloUser.hasSub = document.getElementById('soloSubCheck').checked;
+      soloUser.bioVerified = document.getElementById('soloBioCheck').checked;
+
+      if (!name || !amount || amount <= 0) {
+        showFeedback('soloFeedback', 'Please enter your name and a valid order amount (> ₹0).', true);
+        return;
+      }
+      soloUser.name = name;
+
+      if (!soloUser.hasSub) {
+        showFeedback('soloFeedback', 'Blocked: Activate the ₹100 Swiggy One + Credit Pass to use solo credit.', true);
+        logSoloEvent(`Order BLOCKED for ${name}: Missing ₹100 Swiggy One + Credit Pass.`, 'error');
+        render();
+        return;
+      }
+      if (!soloUser.bioVerified) {
+        showFeedback('soloFeedback', 'Blocked: Device/Biometric verification failed (OTP-sharing safeguard).', true);
+        logSoloEvent(`Order BLOCKED for ${name}: Device/Biometric unverified.`, 'error');
+        render();
+        return;
+      }
+      if (soloUser.restricted) {
+        showFeedback('soloFeedback', 'Blocked: Account is RESTRICTED (Full App Ban). Repay all dues first.', true);
+        logSoloEvent(`Order BLOCKED for ${name}: Full App Ban active (Day 45+ overdue).`, 'error');
+        render();
+        return;
+      }
+      const totalAfter = soloUser.principalDue + soloUser.interestDue + amount;
+      if (totalAfter > soloUser.creditLimit) {
+        const avail = Math.max(0, soloUser.creditLimit - (soloUser.principalDue + soloUser.interestDue));
+        showFeedback('soloFeedback', `Blocked: ₹${amount.toFixed(2)} exceeds your ₹${soloUser.creditLimit} limit (Available: ₹${avail.toFixed(2)}).`, true);
+        logSoloEvent(`Order BLOCKED for ${name}: ₹${amount.toFixed(2)} exceeds ₹${soloUser.creditLimit} limit (Available: ₹${avail.toFixed(2)}).`, 'error');
+        render();
+        return;
+      }
+
+      soloUser.principalDue += amount;
+      if (soloUser.dueDay === null) soloUser.dueDay = simulatedDay + REPAYMENT_WINDOW_DAYS;
+
+      showFeedback('soloFeedback', `Order Approved! ₹${amount.toFixed(2)} charged to ${name}'s credit ledger. Due Day: ${soloUser.dueDay}.`, false);
+      logSoloEvent(`<strong>APPROVED:</strong> Solo order of ₹${amount.toFixed(2)} placed by <strong>${name}</strong>. Due Day: ${soloUser.dueDay}.`, 'success');
+      document.getElementById('soloAmountInput').value = '';
+      render();
+    }
+
+    function repaySolo(payFull) {
+      const totalDue = soloUser.principalDue + soloUser.interestDue;
+      if (totalDue <= 0) {
+        showFeedback('soloFeedback', 'No outstanding balance to repay.', false);
+        return;
+      }
+      const input = document.getElementById('soloRepayInput');
+      const amt = payFull ? totalDue : Number(input.value);
+      if (!amt || amt <= 0) {
+        showFeedback('soloFeedback', 'Enter a valid repayment amount (> ₹0).', true);
+        return;
+      }
+      applyRepayment(soloUser, amt, soloUser.name || 'Solo User', logSoloEvent);
+      input.value = '';
+      showFeedback('soloFeedback', 'Repayment processed (Interest cleared first, then principal).', false);
+      render();
+    }
+
+    function resetDemo() {
+      simulatedDay = 0;
+      members = [];
+      notifications = [];
+      hostId = null;
+      nextId = 1;
+      nextNotifId = 1;
+
+      soloUser = {
+        name: '',
+        hasSub: true,
+        bioVerified: true,
+        creditLimit: STARTER_LIMIT,
+        cleanCycles: 0,
+        principalDue: 0,
+        interestDue: 0,
+        dueDay: null,
+        lastInterestDay: null,
+        cibilReported: false,
+        restricted: false
+      };
+
+      document.getElementById('soloNameInput').value = '';
+      document.getElementById('soloAmountInput').value = '';
+      document.getElementById('soloSubCheck').checked = true;
+      document.getElementById('soloBioCheck').checked = true;
+      document.getElementById('soloRepayInput').value = '';
+
+      document.getElementById('formFeedback').classList.add('hidden');
+      document.getElementById('soloFeedback').classList.add('hidden');
+      document.getElementById('logBox').innerHTML = '';
+      document.getElementById('soloLogBox').innerHTML = '';
+
+      logEvent('Demo reset — group member list is empty. Add your first member to designate the HOST and send a Swiggy phone notification.', 'info');
+      logSoloEvent('Solo dashboard ready. Enter your name &amp; order amount above to place an instant solo credit order.', 'info');
+      render();
+    }
+
+    // =========================================================
+    // RENDER UI (Both Tabs)
+    // =========================================================
+    function getStatusBadge(acct) {
+      if (acct.restricted) {
+        return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-red-100 text-red-700 border border-red-200">RESTRICTED (BAN)</span>`;
+      }
+      if (acct.cibilReported) {
+        return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-orange-100 text-orange-800 border border-orange-200">CIBIL REPORTED</span>`;
+      }
+      if (acct.dueDay !== null && simulatedDay > acct.dueDay && (acct.principalDue + acct.interestDue > 0)) {
+        return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200">OVERDUE</span>`;
+      }
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-700 border border-emerald-200">ACTIVE</span>`;
+    }
+
+    function renderGroup() {
+      const activeSubs = members.filter(m => m.hasSub).length;
+      const totalPrincipal = members.reduce((s, m) => s + m.principalDue, 0);
+      const totalInterest = members.reduce((s, m) => s + m.interestDue, 0);
+      const restrictedCount = members.filter(m => m.restricted).length;
+
+      document.getElementById('kpiSubRev').textContent = `₹${activeSubs * SUBSCRIPTION_FEE}`;
+      document.getElementById('kpiSubCount').textContent = `${activeSubs} active ₹100 subscriber${activeSubs === 1 ? '' : 's'}`;
+      document.getElementById('kpiTotalDue').textContent = `₹${(totalPrincipal + totalInterest).toFixed(2)}`;
+      document.getElementById('kpiPrincipal').textContent = `Principal ₹${totalPrincipal.toFixed(2)}`;
+      document.getElementById('kpiInterest').textContent = `₹${totalInterest.toFixed(2)}`;
+      document.getElementById('kpiRestricted').textContent = restrictedCount;
+
+      const host = getHost();
+      const hostInd = document.getElementById('hostIndicator');
+      if (host) {
+        hostInd.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-orange-100 text-[#E06A0B] border border-orange-200';
+        hostInd.textContent = `HOST: ${host.name} (+91 ${host.phone})`;
+      } else {
+        hostInd.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-gray-100 text-gray-600 border border-gray-200';
+        hostInd.textContent = 'No Host yet';
+      }
+
+      document.getElementById('memberCountBadge').textContent = `${members.length} Member${members.length === 1 ? '' : 's'}`;
+
+      const tbody = document.getElementById('ledgerBody');
+      if (members.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="8" class="px-6 py-10 text-center text-gray-400">
+              <div class="text-sm font-semibold text-gray-500">No members added yet</div>
+              <div class="text-xs mt-1">Use the form above to add a member (name + phone + order amount). The first person becomes the <strong>HOST</strong>.</div>
+            </td>
+          </tr>
+        `;
+      } else {
+        tbody.innerHTML = members.map(m => {
+          const isHost = m.id === hostId;
+          const totalDue = m.principalDue + m.interestDue;
+          const coveredTag = m.coveredFor.length > 0
+            ? `<div class="mt-1 text-[10px] font-semibold text-[#E06A0B]">Covers: ${m.coveredFor.join(', ')}</div>`
+            : '';
+
+          return `
+            <tr class="hover:bg-gray-50/80 transition ${m.restricted ? 'bg-red-50/30' : ''}">
+              <td class="px-4 py-3">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-gray-900">${m.name}</span>
+                  ${isHost
+                    ? `<span class="px-1.5 py-0.5 rounded bg-[#FC8019] text-white text-[9px] font-extrabold uppercase">HOST</span>`
+                    : `<button onclick="setHost(${m.id})" class="px-1.5 py-0.5 rounded bg-gray-100 hover:bg-orange-100 text-gray-500 hover:text-[#E06A0B] text-[9px] font-bold cursor-pointer">Make Host</button>`
+                  }
+                </div>
+                <div class="text-[11px] text-gray-500 tabular-nums">+91 ${m.phone}</div>
+                <div class="text-[10px] text-gray-400">Clean cycles: ${m.cleanCycles}</div>
+                ${coveredTag}
+              </td>
+              <td class="px-3 py-3">
+                <button onclick="toggleSub(${m.id})" class="px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer ${m.hasSub ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                  ${m.hasSub ? 'Paid ₹100' : 'No Sub'}
+                </button>
+              </td>
+              <td class="px-3 py-3">
+                <button onclick="toggleBio(${m.id})" class="px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer ${m.bioVerified ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-800'}">
+                  ${m.bioVerified ? 'Verified' : 'Flagged'}
+                </button>
+              </td>
+              <td class="px-3 py-3 text-right font-semibold text-gray-800 tabular-nums">
+                ₹${m.principalDue.toFixed(2)} <span class="text-gray-400 font-normal">/ ₹${m.creditLimit}</span>
+                ${m.dueDay !== null ? `<div class="text-[10px] text-gray-400">Due Day ${m.dueDay}</div>` : ''}
+              </td>
+              <td class="px-3 py-3 text-right font-semibold ${m.interestDue > 0 ? 'text-amber-700' : 'text-gray-400'} tabular-nums">₹${m.interestDue.toFixed(2)}</td>
+              <td class="px-3 py-3 text-right font-extrabold text-gray-900 tabular-nums">₹${totalDue.toFixed(2)}</td>
+              <td class="px-3 py-3 text-center">${getStatusBadge(m)}</td>
+              <td class="px-4 py-3 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <input id="repay-${m.id}" type="number" min="1" step="0.01" placeholder="₹" ${totalDue <= 0 ? 'disabled' : ''} class="w-16 px-2 py-1 text-xs rounded-lg border border-gray-300 tabular-nums disabled:bg-gray-100" />
+                  <button onclick="repay(${m.id})" ${totalDue <= 0 ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${totalDue > 0 ? 'bg-[#FC8019] hover:bg-[#E06A0B] text-white cursor-pointer' : 'bg-gray-100 text-gray-400 cursor-not-allowed'}">
+                    Pay
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      const pendingCount = notifications.filter(n => n.status === 'pending').length;
+      document.getElementById('pendingNotifBadge').textContent = pendingCount;
+
+      const notifContainer = document.getElementById('notificationList');
+      if (notifications.length === 0) {
+        notifContainer.innerHTML = `
+          <div class="py-10 px-4 text-center text-gray-400">
+            <div class="text-xs font-semibold text-gray-500">No notifications yet</div>
+            <div class="text-[11px] mt-1">When you add a member with a phone number &amp; order amount, their Swiggy approval popup appears here.</div>
+          </div>
+        `;
+      } else {
+        notifContainer.innerHTML = notifications.map(n => {
+          const member = members.find(m => m.id === n.memberId);
+          const hasSub = member ? member.hasSub : false;
+
+          let actionHtml = '';
+          if (n.status === 'pending') {
+            actionHtml = `
+              <div class="mt-2.5 flex gap-2">
+                <button onclick="approveNotification(${n.id})" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer transition">Approve</button>
+                <button onclick="declineNotification(${n.id})" class="flex-1 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold cursor-pointer transition">Decline</button>
+              </div>
+            `;
+          } else {
+            const pillMap = {
+              approved_self: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+              approved_host: 'bg-orange-50 text-[#9A3412] border-orange-200',
+              declined: 'bg-gray-100 text-gray-600 border-gray-200',
+              blocked: 'bg-red-50 text-red-800 border-red-200'
+            };
+            actionHtml = `<div class="mt-2.5 px-2.5 py-1.5 rounded-lg border text-[10px] font-semibold ${pillMap[n.status] || pillMap.declined}">${n.note}</div>`;
+          }
+
+          return `
+            <div class="bg-white rounded-xl p-3 border ${n.status === 'pending' ? 'border-orange-300 shadow-sm' : 'border-gray-200 opacity-90'}">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="text-xs font-extrabold text-gray-900">Swiggy &bull; ${n.memberName}</div>
+                  <div class="text-[10px] text-gray-500 tabular-nums">+91 ${n.phone}</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-orange-50 text-[#E06A0B] text-xs font-extrabold tabular-nums">₹${n.amount.toFixed(0)}</span>
+              </div>
+              <div class="mt-1.5 flex items-center gap-1.5 text-[10px]">
+                <span class="px-1.5 py-0.5 rounded font-bold ${hasSub ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">
+                  ${hasSub ? '₹100 Sub Active' : 'No ₹100 Sub → Host Covers'}
+                </span>
+              </div>
+              ${actionHtml}
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function renderSolo() {
+      const totalDue = soloUser.principalDue + soloUser.interestDue;
+      const avail = Math.max(0, soloUser.creditLimit - totalDue);
+      const badge = getStatusBadge(soloUser);
+
+      document.getElementById('soloStatusPill').innerHTML = badge;
+      document.getElementById('soloKpiLimit').textContent = `₹${soloUser.creditLimit.toLocaleString('en-IN')}`;
+      document.getElementById('soloKpiAvail').textContent = `Available: ₹${avail.toFixed(2)}`;
+      document.getElementById('soloKpiPrincipal').textContent = `₹${soloUser.principalDue.toFixed(2)}`;
+      document.getElementById('soloKpiDueDay').textContent = soloUser.dueDay !== null ? `Due Day: ${soloUser.dueDay}` : 'No active due date';
+      document.getElementById('soloKpiInterest').textContent = `₹${soloUser.interestDue.toFixed(2)}`;
+      document.getElementById('soloKpiTotal').textContent = `₹${totalDue.toFixed(2)}`;
+      document.getElementById('soloKpiStatusWrap').innerHTML = badge;
+
+      const pct = Math.min(100, (soloUser.cleanCycles / 2) * 100);
+      document.getElementById('soloCycleLabel').textContent = `${Math.min(2, soloUser.cleanCycles)} / 2`;
+      document.getElementById('soloCycleBar').style.width = `${pct}%`;
+    }
+
+    function render() {
+      document.getElementById('dayDisplay').textContent = `Day ${simulatedDay}`;
+      renderGroup();
+      renderSolo();
+    }
+
+    // Boot empty
+    resetDemo();
+  </script>
+</body>
+</html>
